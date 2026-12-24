@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TOWER Audio</title>
+<style>
+:root{color-scheme:dark;font:15px system-ui;background:#111827;color:#f9fafb}
+body{min-height:100vh;display:grid;place-items:center;margin:0}
+main{width:min(440px,calc(100% - 40px));padding:28px;border:1px solid #374151;border-radius:16px;background:#1f2937;box-sizing:border-box}
+h1{margin:0 0 8px;font-size:24px}p{color:#cbd5e1;line-height:1.5}
+button{background:#2563eb;color:white;border:0;border-radius:9px;padding:12px 18px;font-weight:650;font-size:15px;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+#status{margin-top:16px;padding:12px;border-radius:8px;background:#111827;color:#cbd5e1;overflow-wrap:anywhere}
+small{display:block;margin-top:14px;color:#9ca3af}
+</style>
+</head>
+<body>
+<main>
+<h1>TOWER Desktop Audio</h1>
+<p>Connect this player to hear Chromium and desktop audio from your TOWER session. Click once to enable audio in this browser tab.</p>
+<button id="connect">Enable desktop sound</button>
+<div id="status">Not connected</div>
+<small>Keep this tab open while using the TOWER desktop.</small>
+</main>
+<script>
+(() => {
+  const button = document.getElementById('connect');
+  const status = document.getElementById('status');
+  let audioContext, socket, nextTime = 0;
+  function setStatus(message) { status.textContent = message; }
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    try {
+      audioContext = new (window.AudioContext || window.webkitAudioContext)({sampleRate:48000});
+      await audioContext.resume();
+      const host = location.hostname.replace(/-6080(?=\.)/, '-6081');
+      if (host === location.hostname) throw new Error('Open this page from the forwarded port 6080.');
+      const scheme = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      socket = new WebSocket(scheme + '//' + host + '/');
+      socket.binaryType = 'arraybuffer';
+      socket.onopen = () => setStatus('Connected. Desktop audio is playing.');
+      socket.onmessage = event => {
+        if (!(event.data instanceof ArrayBuffer) || !audioContext) return;
+        const samples = new Int16Array(event.data);
+        if (!samples.length) return;
+        const frames = Math.floor(samples.length / 2);
+        const buffer = audioContext.createBuffer(2, frames, 48000);
+        const left = buffer.getChannelData(0), right = buffer.getChannelData(1);
+        for (let i = 0; i < frames; i++) {
+          left[i] = samples[i * 2] / 32768;
+          right[i] = samples[i * 2 + 1] / 32768;
+        }
+        const source = audioContext.createBufferSource();
+        source.buffer = buffer;
+        source.connect(audioContext.destination);
+        const startAt = Math.max(audioContext.currentTime + 0.04, nextTime);
+        source.start(startAt);
+        nextTime = startAt + buffer.duration;
+      };
+      socket.onerror = () => { setStatus('Audio connection failed. Check that forwarded port 6081 is available.'); button.disabled = false; };
+      socket.onclose = () => { setStatus('Audio connection closed.'); button.disabled = false; };
+    } catch (error) {
+      setStatus(error.message);
+      button.disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>
