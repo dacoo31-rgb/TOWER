@@ -9,6 +9,7 @@
     "check": "node --check chromium.js"
   },
   "dependencies": {
-    "playwright": "^1.66.1"
+    "playwright": "^1.66.1",
+    "ws": "^8.23.4"
   }
 }
