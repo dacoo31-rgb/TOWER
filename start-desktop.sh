@@ -7,7 +7,7 @@ mkdir -p logs
 
 if ! pgrep -f 'Xvfb :1' >/dev/null 2>&1; then
   # Provide a 16:9 framebuffer with room for noVNC remote resizing.
-  nohup Xvfb :1 -screen 0 1920x1080x24 -ac > logs/xvfb.log 2>&1 < /dev/null &
+  nohup Xvfb :1 -screen 0 1600x900x24 -ac > logs/xvfb.log 2>&1 < /dev/null &
   for _ in {1..10}; do
     sleep 1
     [[ -S /tmp/.X11-unix/X1 ]] && break
