@@ -21,7 +21,7 @@ Open forwarded port **6080** from the Codespaces Ports tab to access the XFCE de
 
 The browser uses a persistent profile at `~/.tower-browser-profile`. Put unpacked Chrome extensions (each with a root-level `manifest.json`) in `extensions/`.
 
-The desktop setup creates a PulseAudio sink named `TowerAudio` and runs the audio capture WebSocket server on port 6081. Chromium sends audio to that sink. After starting the desktop, open the forwarded port **6080** in Codespaces. In the address bar, add `/tower-audio.html` to the end of that port's URL. For example: `https://YOUR-CODESPACE-6080.app.github.dev/tower-audio.html`. Click **Enable desktop sound** and keep that tab open while using the desktop. If Codespaces asks, forward port **6081** as well.
+The desktop setup creates a PulseAudio sink named `TowerAudio` and runs the audio capture WebSocket server on port 6081. Chromium sends audio to that sink. The noVNC page now has an **Enable sound** button in its bottom-left corner. Click it once to enable audio; click **Mute sound** to stop playback. If Codespaces asks, forward port **6081** as well. You do not need to open a separate audio page.
 
 ## Requirements
 
