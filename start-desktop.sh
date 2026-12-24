@@ -40,6 +40,10 @@ if ! pgrep -f '[n]ode audio-server.js' >/dev/null 2>&1; then
   nohup node audio-server.js > logs/audio.log 2>&1 < /dev/null &
 fi
 
+if [[ -d /usr/share/novnc ]]; then
+  install -m 0644 tower-audio.html /usr/share/novnc/tower-audio.html
+fi
+
 echo "TOWER desktop started."
 echo "Open the forwarded port 6080 in Codespaces and use the noVNC connection."
 echo "Audio sink: $(pactl get-default-sink 2>/dev/null || echo TowerAudio)"
