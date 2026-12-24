@@ -17,8 +17,8 @@ function startRecorder() {
     "--format=s16le",
     "--rate=48000",
     "--channels=2",
-    "--latency-msec=10",
-    "--process-time-msec=5"
+    "--latency-msec=20",
+    "--process-time-msec=20"
   ]);
   recorder.stdout.on("data", data => {
     for (const socket of listeners) {
