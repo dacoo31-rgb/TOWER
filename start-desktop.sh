@@ -41,7 +41,7 @@ if ! pgrep -f '[n]ode audio-server.js' >/dev/null 2>&1; then
 fi
 
 if [[ -d /usr/share/novnc ]]; then
-  install -m 0644 tower-audio.html /usr/share/novnc/tower-audio.html
+  sudo install -m 0644 tower-audio.html /usr/share/novnc/tower-audio.html
 fi
 
 echo "TOWER desktop started."
