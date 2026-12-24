@@ -6,7 +6,8 @@ export PULSE_SINK=TowerAudio
 mkdir -p logs
 
 if ! pgrep -f 'Xvfb :1' >/dev/null 2>&1; then
-  nohup Xvfb :1 -screen 0 1280x800x24 -ac > logs/xvfb.log 2>&1 < /dev/null &
+  # Provide a 16:9 framebuffer with room for noVNC remote resizing.
+  nohup Xvfb :1 -screen 0 1920x1080x24 -ac > logs/xvfb.log 2>&1 < /dev/null &
   for _ in {1..10}; do
     sleep 1
     [[ -S /tmp/.X11-unix/X1 ]] && break
@@ -31,7 +32,8 @@ pactl set-default-sink TowerAudio
 export PULSE_SINK=TowerAudio
 
 if ! pgrep -x x11vnc >/dev/null 2>&1; then
-  nohup x11vnc -display :1 -localhost -forever -shared -nopw -rfbport 5901 > logs/vnc.log 2>&1 < /dev/null &
+  # -xrandr lets noVNC Remote Resizing change the virtual desktop dimensions.
+  nohup x11vnc -display :1 -xrandr -localhost -forever -shared -nopw -rfbport 5901 > logs/vnc.log 2>&1 < /dev/null &
 fi
 if ! pgrep -f '[w]ebsockify.*6080' >/dev/null 2>&1; then
   nohup websockify --web=/usr/share/novnc 6080 127.0.0.1:5901 > logs/websockify.log 2>&1 < /dev/null &
@@ -50,6 +52,6 @@ else
 fi
 
 echo "TOWER desktop started."
-echo "Open the forwarded port 6080 in Codespaces and use the noVNC connection."
+echo "Open forwarded port 6080 and select Remote Resizing in noVNC settings to fill the tab."
 echo "Audio sink: $(pactl get-default-sink 2>/dev/null || echo TowerAudio)"
 echo "Then launch Chromium with: ./open-browser.sh"
