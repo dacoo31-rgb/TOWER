@@ -1,0 +1,14 @@
+{
+  "name": "tower-browser",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Standalone Chromium browser for the TOWER desktop",
+  "main": "chromium.js",
+  "scripts": {
+    "start": "node chromium.js",
+    "check": "node --check chromium.js"
+  },
+  "dependencies": {
+    "playwright": "^1.66.1"
+  }
+}
