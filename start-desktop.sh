@@ -40,9 +40,13 @@ if ! pgrep -f '[n]ode audio-server.js' >/dev/null 2>&1; then
   nohup node audio-server.js > logs/audio.log 2>&1 < /dev/null &
 fi
 
-if [[ -d /usr/share/novnc ]]; then
-  sudo install -m 0644 tower-audio.js /usr/share/novnc/tower-audio.js
-  sudo python3 install-audio-button.py /usr/share/novnc
+NOVNC_WEB_ROOT="/usr/share/novnc"
+if [[ -d "$NOVNC_WEB_ROOT" ]]; then
+  sudo install -m 0644 tower-audio.js "$NOVNC_WEB_ROOT/tower-audio.js"
+  sudo python3 install-audio-button.py "$NOVNC_WEB_ROOT"
+else
+  echo "ERROR: noVNC web directory not found: $NOVNC_WEB_ROOT" >&2
+  exit 1
 fi
 
 echo "TOWER desktop started."
