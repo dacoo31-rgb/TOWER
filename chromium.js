@@ -61,6 +61,14 @@ function getExtensions(dir, depth = 0) {
         "--enable-extensions",
         "--autoplay-policy=no-user-gesture-required",
         "--disable-features=MediaRouter",
+        // Reduce background services that are unnecessary for this standalone browser.
+        "--disable-background-networking",
+        "--disable-component-update",
+        "--disable-domain-reliability",
+        "--disable-sync",
+        "--disable-default-apps",
+        "--no-first-run",
+        "--disable-breakpad",
         ...extensionArgs
       ],
       viewport: null
